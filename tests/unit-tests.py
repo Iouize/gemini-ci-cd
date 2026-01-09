@@ -19,7 +19,7 @@ def client():
 
 
 def test_health_endpoint(client):
-    """Test de l'endpoint /health"""
+    """Test de l'endpoint /health."""
     response = client.get('/health')
     assert response.status_code == 200
     assert response.json == {"status": "ok"}
