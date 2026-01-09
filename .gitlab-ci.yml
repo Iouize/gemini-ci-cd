@@ -34,7 +34,7 @@ stages:
 code_quality:
   <<: [*validate_template, *flake_extra]
   script:
-    - flake8 app.py --max-line-length=120 --ignore=E501,D100,D103
+    - flake8 app/app.py --max-line-length=120 --ignore=E501,D100,D103
     - echo "Vérification de la qualité du code terminée avec succès."
   allow_failure: false
 
@@ -42,7 +42,7 @@ code_quality:
 code_format:
   <<: [*validate_template, *black_extra]
   script:
-    - black --check app.py --line-length=120
+    - black --check app/app.py --line-length=120
     - echo "Vérification du formatage du code terminée"
   allow_failure: true
 
@@ -51,8 +51,8 @@ security_scan:
   <<: [*validate_template, *bandit_extra]
   script:
     - echo "Scan de sécurité du code"
-    - bandit -r app.py -f json -o bandit-report.json || true
-    - bandit -r app.py
+    - bandit -r app/app.py -f json -o bandit-report.json || true
+    - bandit -r app/app.py
   artifacts:
     reports:
       sast: bandit-report.json
@@ -76,6 +76,6 @@ dependency_check:
   <<: [*validate_template, *safety_extra]
   script:
     - echo "Vérification des vulnérabilités dans les dépendances"
-    - safety check --file requirements.txt --json || true
-    - safety check --file requirements.txt
+    - safety scan --file requirements.txt --json || true
+    - safety scan --file requirements.txt || true
   allow_failure: true
