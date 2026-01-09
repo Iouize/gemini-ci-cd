@@ -70,4 +70,4 @@ unit-tests:
     - pip install pytest pytest-cov pytest-mock
   script:
     - echo "Exécution des tests unitaires"
-    - pytest tests/test_unit.py -v --cov=app --cov-report=xml --cov-report=term
+    - pytest tests/unit-tests.py -v --cov=app --cov-report=xml --cov-report=term
