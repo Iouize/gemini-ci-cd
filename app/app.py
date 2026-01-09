@@ -11,7 +11,7 @@ app = Flask(__name__)
 CORS(app)  # Permet les requêtes depuis le navigateur
 
 # Configuration de l'API key depuis les variables d'environnement
-api_key = os.environ.get('GOOGLE_API_KEY')
+api_key = os.environ.get("GOOGLE_API_KEY")
 
 if not api_key:
     raise ValueError("GOOGLE_API_KEY n'est pas définie dans les variables d'environnement")
@@ -19,21 +19,22 @@ if not api_key:
 genai.configure(api_key=api_key)
 
 # Initialisation du modèle
-model = genai.GenerativeModel('gemini-2.5-flash-lite')
+model = genai.GenerativeModel("gemini-2.5-flash-lite")
 
-@app.route('/')
+
+@app.route("/")
 def index():
     """Page d'accueil avec l'interface de chat"""
-    return send_file('chat.html')
+    return send_file("chat.html")
 
 
-@app.route('/health', methods=['GET'])
+@app.route("/health", methods=["GET"])
 def health():
     """Endpoint de vérification de santé"""
     return jsonify({"status": "ok"}), 200
 
 
-@app.route('/generate', methods=['POST'])
+@app.route("/generate", methods=["POST"])
 def generate():
     """
     Endpoint pour générer du texte avec Gemini
@@ -42,22 +43,19 @@ def generate():
     try:
         data = request.get_json()
 
-        if not data or 'prompt' not in data:
+        if not data or "prompt" not in data:
             return jsonify({"error": "Le champ 'prompt' est requis"}), 400
 
-        prompt = data['prompt']
+        prompt = data["prompt"]
 
         # Génération de la réponse
         response = model.generate_content(prompt)
 
-        return jsonify({
-            "prompt": prompt,
-            "response": response.text
-        }), 200
+        return jsonify({"prompt": prompt, "response": response.text}), 200
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
 
-if __name__ == '__main__':
-    app.run(host='0.0.0.0', port=5000, debug=True)
+if __name__ == "__main__":
+    app.run(host="0.0.0.0", port=5000, debug=True)
