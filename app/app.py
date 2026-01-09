@@ -24,21 +24,22 @@ model = genai.GenerativeModel("gemini-2.5-flash-lite")
 
 @app.route("/")
 def index():
-    """Page d'accueil avec l'interface de chat"""
+    """Page d'accueil avec l'interface de chat."""
     return send_file("chat.html")
 
 
 @app.route("/health", methods=["GET"])
 def health():
-    """Endpoint de vérification de santé"""
+    """Endpoint de vérification de santé."""
     return jsonify({"status": "ok"}), 200
 
 
 @app.route("/generate", methods=["POST"])
 def generate():
     """
-    Endpoint pour générer du texte avec Gemini
-    Body JSON attendu: {"prompt": "votre question"}
+    Endpoint pour générer du texte avec Gemini.
+
+    Body JSON attendu: {"prompt": "votre question"}.
     """
     try:
         data = request.get_json()
