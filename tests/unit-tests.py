@@ -11,9 +11,9 @@ from app.app import app
 @pytest.fixture
 def client():
     """Fixture pour créer un client de test Flask."""
+    # Mock environment variables needed for the app
     with patch.dict(os.environ, {'GOOGLE_API_KEY': 'fake-api-key-for-testing'}):
-        from app import app
-        app.config['TESTING'] = True
+        app.config['TESTING'] = True  # Enable testing mode
         with app.test_client() as client:
             yield client
 
