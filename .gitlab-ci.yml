@@ -63,7 +63,9 @@ security_scan:
 secrets_detection:
   <<: *validate_template
   stage: validate
-  image: zricethezav/gitleaks:latest
+  image:
+    name: zricethezav/gitleaks:latest
+    entrypoint: [""]
   script:
     - echo "Détection de secrets et tokens"
     - gitleaks detect --source . --verbose --no-git
