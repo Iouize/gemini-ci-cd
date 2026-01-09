@@ -57,3 +57,14 @@ secrets_detection:
     - echo "Détection de secrets et tokens"
     - gitleaks detect --source . --verbose --no-git
   allow_failure: true
+
+
+# ============================================
+# STAGE 2: TEST
+# ============================================
+
+unit-tests:
+  stage: test
+  script:
+    - echo "Exécution des tests unitaires"
+    - pytest tests/test_unit.py -v --cov=app --cov-report=xml --cov-report=term
