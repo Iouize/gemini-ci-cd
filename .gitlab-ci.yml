@@ -65,6 +65,8 @@ secrets_detection:
 
 unit-tests:
   stage: test
+  before_script:
+    - pip install pytest pytest pytest-mock
   script:
     - echo "Exécution des tests unitaires"
     - pytest tests/test_unit.py -v --cov=app --cov-report=xml --cov-report=term
