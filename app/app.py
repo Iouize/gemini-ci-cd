@@ -19,7 +19,6 @@ if not api_key:
 genai.configure(api_key=api_key)
 
 # Initialisation du modèle
-# Vous pouvez changer le modèle ici si nécessaire
 model = genai.GenerativeModel('gemini-2.5-flash-lite')
 
 @app.route('/')
@@ -27,10 +26,12 @@ def index():
     """Page d'accueil avec l'interface de chat"""
     return send_file('chat.html')
 
+
 @app.route('/health', methods=['GET'])
 def health():
     """Endpoint de vérification de santé"""
     return jsonify({"status": "ok"}), 200
+
 
 @app.route('/generate', methods=['POST'])
 def generate():
@@ -56,6 +57,7 @@ def generate():
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=True)

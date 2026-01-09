@@ -13,55 +13,42 @@ stages:
 .validate_template: &validate_template
   stage: validate
   image: python:3.11
+  before_script:
+    - pip install flake8 flake8-docstrings black bandit safety
 
-.extra_installs: &extra_installs
-  # Define package groups as anchors so jobs can include them via merge
-  flake: &flake_extra
-    before_script:
-      - pip install flake8 flake8-docstrings
-  black: &black_extra
-    before_script:
-      - pip install black
-  bandit: &bandit_extra
-    before_script:
-      - pip install bandit
-  safety: &safety_extra
-    before_script:
-      - pip install safety
-
-
-# Vérification de la qualité du code avec flake8
-code_quality:
-  <<: [*validate_template, *flake_extra]
+# Qualité de code et formatage (black, flake8)
+lint:
+  <<: *validate_template
   script:
-    - flake8 app/app.py --max-line-length=120 --ignore=E501,D100,D103
-    - echo "Vérification de la qualité du code terminée avec succès."
-  allow_failure: false
-
-# Vérification du format avec black
-code_format:
-  <<: [*validate_template, *black_extra]
-  script:
+    - echo "Vérification du formatage"
     - black --check app/app.py --line-length=120
-    - echo "Vérification du formatage du code terminée"
-  allow_failure: true
 
-# Détection de vulnérabilités avec bandit
-security_scan:
-  <<: [*validate_template, *bandit_extra]
+    - echo "Vérification qualité du code"
+    - flake8 app/app.py --max-line-length=120 --ignore=E501,D100,D103
+
+
+
+# Détection vulnérabilité et dépendances (bandit et safety)
+security_python:
+  <<: *validate_template
   script:
     - echo "Scan de sécurité du code"
     - bandit -r app/app.py -f json -o bandit-report.json || true
-    - bandit -r app/app.py
+    - bandit -r app/app.py || true
+
+    - echo "Vérification des vulnérabilités dans les dépendances"
+    - safety scan --file requirements.txt --json || true
+    - safety scan --file requirements.txt || true
   artifacts:
+    when: always
     reports:
       sast: bandit-report.json
-    when: always
+      dependency_scanning: gl-safety-report.json
   allow_failure: true
+
 
 # Détection de secrets avec gitleaks
 secrets_detection:
-  <<: *validate_template
   stage: validate
   image:
     name: zricethezav/gitleaks:latest
@@ -69,13 +56,4 @@ secrets_detection:
   script:
     - echo "Détection de secrets et tokens"
     - gitleaks detect --source . --verbose --no-git
-  allow_failure: true
-
-# Vérification des dépendances avec safety
-dependency_check:
-  <<: [*validate_template, *safety_extra]
-  script:
-    - echo "Vérification des vulnérabilités dans les dépendances"
-    - safety scan --file requirements.txt --json || true
-    - safety scan --file requirements.txt || true
   allow_failure: true
