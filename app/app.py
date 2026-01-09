@@ -1,4 +1,5 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, send_file
+from flask_cors import CORS
 import google.generativeai as genai
 import os
 from dotenv import load_dotenv
@@ -7,6 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__)
+CORS(app)  # Permet les requêtes depuis le navigateur
 
 # Configuration de l'API key depuis les variables d'environnement
 api_key = os.environ.get('GOOGLE_API_KEY')
@@ -17,7 +19,13 @@ if not api_key:
 genai.configure(api_key=api_key)
 
 # Initialisation du modèle
-model = genai.GenerativeModel('gemini-2.0-flash-lite')
+# Vous pouvez changer le modèle ici si nécessaire
+model = genai.GenerativeModel('gemini-2.5-flash-lite')
+
+@app.route('/')
+def index():
+    """Page d'accueil avec l'interface de chat"""
+    return send_file('chat.html')
 
 @app.route('/health', methods=['GET'])
 def health():
