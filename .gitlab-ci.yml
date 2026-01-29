@@ -79,7 +79,6 @@ unit-tests:
     when: always
     reports:
       junit: report-unit.xml
-      cobertura: coverage.xml
     expire_in: 1 week
 
 
