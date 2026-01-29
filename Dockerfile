@@ -9,7 +9,7 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # Copier le code de l'application
-COPY app.py .
+COPY app/ .
 
 # Exposer le port
 EXPOSE 5000
