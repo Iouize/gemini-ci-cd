@@ -74,14 +74,25 @@ unit-tests:
   <<: *test_template
   script:
     - echo "Exécution des tests unitaires"
-    - pytest tests/unit-tests.py -v --cov=app --cov-report=xml --cov-report=term
+    - pytest tests/unit-tests.py -v --cov=app --cov-report=xml --cov-report=term --junitxml=report-unit.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report-unit.xml
+      cobertura: coverage.xml
+    expire_in: 1 week
 
 
 e2e-tests:
   <<: *test_template
   script:
     - echo "Exécution des tests E2E"
-    - pytest tests/e2e-tests.py -v
+    - pytest tests/e2e-tests.py -v --junitxml=report-e2e.xml
+  artifacts:
+    when: always
+    reports:
+      junit: report-e2e.xml
+    expire_in: 1 week
 
 
 # ============================================
