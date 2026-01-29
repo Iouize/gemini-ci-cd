@@ -1,0 +1,47 @@
+name: Github Action Gemini CI/CD Pipeline
+on: [push, pull_request]
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-project
+
+      - name: Check Formatting (Black)
+        run: black --check app/app.py --line-length=120
+
+      - name: Lint Code (Flake8)
+        run: flake8 app/app.py --max-line-length=120 --ignore=E501,D100,D103
+
+  security_python:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup-project
+
+      - name: Code Security Scan (Bandit)
+        run: |
+          bandit -r app/app.py -f json -o bandit-report.json || true
+          bandit -r app/app.py || true
+      - name: Dependency Vulnerability Check (Safety)
+        run: |
+          safety scan --file requirements.txt --json || true
+          safety scan --file requirements.txt || true
+    continue-on-error: true
+
+  secrets_detection:
+    name: Secrets Detection
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Detect Secrets and Tokens (Gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        continue-on-error: true
