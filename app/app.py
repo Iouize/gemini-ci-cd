@@ -18,6 +18,7 @@ else:
     model = None
     print("Attention: GOOGLE_API_KEY n'est pas défini.")
 
+
 @app.route("/")
 def index():
     """Page d'accueil avec l'interface de chat."""
