@@ -4,23 +4,19 @@ import google.generativeai as genai
 import os
 from dotenv import load_dotenv
 
-# Charger les variables d'environnement depuis le fichier .env (pour test local)
 load_dotenv()
 
 app = Flask(__name__)
-CORS(app)  # Permet les requêtes depuis le navigateur
+CORS(app)
 
-# Configuration de l'API key depuis les variables d'environnement
 api_key = os.environ.get("GOOGLE_API_KEY")
 
-if not api_key:
-    raise ValueError("GOOGLE_API_KEY n'est pas définie dans les variables d'environnement")
-
-genai.configure(api_key=api_key)
-
-# Initialisation du modèle
-model = genai.GenerativeModel("gemini-2.5-flash-lite")
-
+if api_key:
+    genai.configure(api_key=api_key)
+    model = genai.GenerativeModel("gemini-2.5-flash-lite")
+else:
+    model = None
+    print("Attention: GOOGLE_API_KEY n'est pas défini.")
 
 @app.route("/")
 def index():
@@ -41,6 +37,9 @@ def generate():
 
     Body JSON attendu: {"prompt": "votre question"}.
     """
+    if not model:
+        return jsonify({"error": "Configuration de l'API manquante"}), 500
+
     try:
         data = request.get_json()
 
@@ -48,10 +47,7 @@ def generate():
             return jsonify({"error": "Le champ 'prompt' est requis"}), 400
 
         prompt = data["prompt"]
-
-        # Génération de la réponse
         response = model.generate_content(prompt)
-
         return jsonify({"prompt": prompt, "response": response.text}), 200
 
     except Exception as e:

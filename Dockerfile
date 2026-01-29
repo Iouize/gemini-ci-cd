@@ -14,8 +14,8 @@ COPY app.py .
 # Exposer le port
 EXPOSE 5000
 
-# Variable d'environnement pour l'API key (sera fournie au runtime)
-ENV GOOGLE_API_KEY=""
+# Variable d'environnement (sera surchargée par le docker run)
+ENV FLASK_APP=app.py
 
 # Commande de démarrage
-CMD ["gunicorn", "--bind", "0.0.0.0:5000", "app:app"]
+CMD ["python", "app.py"]
