@@ -112,7 +112,6 @@ build-image:
       fi
 
 
-
 # ============================================
 # STAGE 4: RELEASE
 # ============================================
@@ -125,7 +124,7 @@ release_job:
   script:
     - echo 'running release_job'
   release:
-    name: 'Release $CI_COMMIT_SHORT_SHA'
+    name: 'Release $CI_COMMIT_TAG'
     description: 'Created using the release-cli'
     tag_name: ${CI_COMMIT_TAG}
     ref: ${CI_COMMIT_SHORT_SHA}
