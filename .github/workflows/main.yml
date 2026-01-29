@@ -60,3 +60,48 @@ jobs:
 
       - name: E2E tests
         run: pytest tests/e2e-tests.py -v
+
+  build-image:
+    runs-on: ubuntu-latest
+    needs: tests
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Login to Github container registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push Docker Image
+        run: |
+          IMAGE_ID=ghcr.io/${{ github.repository }}
+          IMAGE_ID=$(echo $IMAGE_ID | tr '[A-Z]' '[a-z]')
+          TAG_COMMIT=$IMAGE_ID:${{ github.sha }}
+
+          echo "IMAGE_ID: $IMAGE_ID"
+          echo "TAG_COMMIT: $TAG_COMMIT"
+
+          docker build --platform=linux/amd64 -t $TAG_COMMIT .
+          docker push $TAG_COMMIT
+
+          if [[ "${{ github.ref_type }}" == "tag" ]]; then
+            VERSION_TAG=${{ github.ref_name }}
+            TAG_RELEASE=$IMAGE_ID:$VERSION_TAG
+            TAG_LATEST=$IMAGE_ID:latest
+
+            echo "Tag git détecté : $VERSION_TAG"
+            echo "Application des tags: $TAG_RELEASE et $TAG_LATEST"
+
+            docker tag $TAG_COMMIT $TAG_RELEASE
+            docker tag $TAG_COMMIT $TAG_LATEST
+
+            docker push $TAG_RELEASE
+            docker push $TAG_LATEST
+          else
+            echo "Pas de tag git détecté, seul le tag SHA a été publié"
+          fi
