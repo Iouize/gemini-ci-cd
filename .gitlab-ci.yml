@@ -63,12 +63,22 @@ secrets_detection:
 # STAGE 2: TEST
 # ============================================
 
-unit-tests:
+.test_template: &test_template
   stage: test
   image: python:3.11
   before_script:
     - pip install -r requirements.txt
     - pip install pytest pytest-cov pytest-mock
+
+unit-tests:
+  <<: *test_template
   script:
     - echo "Exécution des tests unitaires"
     - pytest tests/unit-tests.py -v --cov=app --cov-report=xml --cov-report=term
+
+
+e2e-tests:
+  <<: *test_template
+  script:
+    - echo "Exécution des tests E2E"
+    - pytest tests/e2e-tests.py -v
