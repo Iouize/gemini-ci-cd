@@ -25,4 +25,4 @@ def test_e2e_workflow(client):
     home = client.get("/")
     assert home.status_code == 200
     assert b"<html" in home.data  # Vérifie que la page HTML est servie
-    assert b"Chat with Gemini" in home.data  # Vérifie que le contenu attendu est présent
+    assert b"Chat Gemini" in home.data  # Vérifie que le contenu attendu est présent
